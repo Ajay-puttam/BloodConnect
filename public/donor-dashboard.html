@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Custom Dashboard CSS -->
+    <link rel="stylesheet" href="css/donorDashboardModern.css">
+</head>
+
+<body class="bg-[#f8f9fa] min-h-screen">
+    <div id="donor-dashboard" class="w-full"></div>
+    <!-- Toasts -->
+    <div id="toasts" class="fixed top-4 right-4 z-50 flex flex-col gap-2"></div>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Dashboard Logic -->
+    <script src="js/donorDashboardModern.js"></script>
+    <script>
+        // On page load, render dashboard
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof renderDonorDashboardModern === 'function') {
+                renderDonorDashboardModern();
+            }
+        });
+    </script>
+</body>
+
+</html>

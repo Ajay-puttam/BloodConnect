@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Donor Matcher - Save Lives, Find Hope</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Flowbite CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/flowbite@1.8.1/dist/flowbite.min.css" rel="stylesheet" />
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Leaflet Control Geocoder CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="css/donorDashboardModern.css">
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    animation: {
+                        'fadeInUp': 'fadeInUp 0.5s ease-out',
+                        'pulse-slow': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': {
+                                opacity: '0',
+                                transform: 'translateY(10px)'
+                            },
+                            '100%': {
+                                opacity: '1',
+                                transform: 'translateY(0)'
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="h-full bg-blood-gradient">
+    <!-- Navigation -->
+    <nav class="bg-white/10 backdrop-blur-md border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-tint text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-white">Blood Donor Matcher</h1>
+                        <p class="text-sm text-red-200">Connecting lives, saving lives</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="my-profile-btn" class="text-white/80 hover:text-white transition-colors duration-200">
+                        <i class="fas fa-user-circle text-xl"></i>
+                    </button>
+                    <button class="text-white/80 hover:text-white transition-colors duration-200">
+                        <i class="fas fa-cog text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mode Selector Header -->
+    <header class="bg-white/95 backdrop-blur-sm border-b border-gray-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- App Title -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-tint text-white text-sm"></i>
+                    </div>
+                    <h2 class="text-lg font-bold text-gray-900">Blood Donor Matcher</h2>
+                </div>
+
+                <!-- Mode Selector Buttons -->
+                <div class="flex items-center space-x-2">
+                    <button id="request-mode-btn"
+                        class="mode-btn active bg-red-600 text-white px-6 py-2 rounded-lg font-semibold transition-all duration-200 hover:bg-red-700 shadow-lg">
+                        <i class="fas fa-heart mr-2"></i>
+                        Request Blood
+                    </button>
+                    <button id="donate-mode-btn"
+                        class="mode-btn bg-gray-200 text-gray-700 px-6 py-2 rounded-lg font-semibold transition-all duration-200 hover:bg-gray-300">
+                        <i class="fas fa-hand-holding-heart mr-2"></i>
+                        Donate Blood
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="min-h-screen py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Hero Section -->
+            <div class="text-center mb-8">
+                <h2 class="text-4xl font-bold text-white mb-4">
+                    <i class="fas fa-heartbeat text-red-400 mr-3"></i>
+                    Find Blood Donors Near You
+                </h2>
+                <p class="text-xl text-red-100 max-w-2xl mx-auto">
+                    Connect with nearby blood donors instantly. Every second counts when lives are at stake.
+                </p>
+            </div>
+
+            <!-- Main Grid Layout -->
+            <div class="hero-grid grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Left Panel - Blood Request Form (Default Mode) -->
+                <div id="patient-form-panel"
+                    class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 overflow-hidden">
+                    <div class="bg-gradient-to-r from-red-600 to-red-700 px-6 py-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xl font-bold text-white flex items-center">
+                                <i class="fas fa-plus-circle mr-3"></i>
+                                Create Blood Request
+                            </h3>
+                            <span
+                                class="bg-green-500 text-white text-xs font-semibold px-3 py-1 rounded-full animate-pulse">
+                                <i class="fas fa-circle mr-1"></i>
+                                Live
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-6">
+                        <form id="patient-form" class="space-y-6">
+                            <!-- Blood Type and Urgency Row -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="blood-type" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        <i class="fas fa-tint text-red-500 mr-2"></i>
+                                        Blood Type Required *
+                                    </label>
+                                    <select id="blood-type" required
+                                        class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-200">
+                                        <option value="">Select Blood Type</option>
+                                        <option value="A+">A+</option>
+                                        <option value="A-">A-</option>
+                                        <option value="B+">B+</option>
+                                        <option value="B-">B-</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="AB-">AB-</option>
+                                        <option value="O+">O+</option>
+                                        <option value="O-">O-</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="urgency" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        <i class="fas fa-exclamation-triangle text-orange-500 mr-2"></i>
+                                        Urgency Level *
+                                    </label>
+                                    <select id="urgency" required
+                                        class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-200">
+                                        <option value="">Select Urgency</option>
+                                        <option value="low">Low</option>
+                                        <option value="medium">Medium</option>
+                                        <option value="high">High</option>
+                                        <option value="critical">Critical</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Hospital Information -->
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="hospital-name" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        <i class="fas fa-hospital text-blue-500 mr-2"></i>
+                                        Hospital Name *
+                                    </label>
+                                    <input type="text" id="hospital-name" required
+                                        placeholder="e.g., City General Hospital"
+                                        class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-200">
+                                </div>
+
+                                <div>
+                                    <label for="hospital-address"
+                                        class="block text-sm font-semibold text-gray-700 mb-2">
+                                        <i class="fas fa-map-marker-alt text-green-500 mr-2"></i>
+                                        Hospital Address *
+                                    </label>
+                                    <input type="text" id="hospital-address" required placeholder="Street, City, State"
+                                        class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-200">
+                                    <p class="text-sm text-gray-500 mt-1">
+                                        <i class="fas fa-info-circle mr-1"></i>
+                                        Click on the map (right panel) to set precise location
+                                    </p>
+                                    <input type="hidden" id="hospital-coords" />
+                                </div>
+                            </div>
+
+                            <!-- Patient Information -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="patient-phone" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        <i class="fas fa-phone text-purple-500 mr-2"></i>
+                                        Contact Phone *
+                                    </label>
+                                    <input type="tel" id="patient-phone" required placeholder="+1 (555) 123-4567"
+                                        class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-200">
+                                </div>
+
+                                <div>
+                                    <label for="patient-name" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        <i class="fas fa-user text-indigo-500 mr-2"></i>
+                                        Patient Name
+                                    </label>
+                                    <input type="text" id="patient-name" placeholder="Optional"
+                                        class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-200">
+                                </div>
+                            </div>
+
+                            <!-- Additional Notes -->
+                            <div>
+                                <label for="notes" class="block text-sm font-semibold text-gray-700 mb-2">
+                                    <i class="fas fa-sticky-note text-yellow-500 mr-2"></i>
+                                    Additional Notes
+                                </label>
+                                <textarea id="notes" rows="3"
+                                    placeholder="Any additional information that might help donors..."
+                                    class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-200 resize-none"></textarea>
+                            </div>
+
+                            <!-- Submit Button and Status -->
+                            <div class="flex items-center justify-between pt-4">
+                                <button type="submit"
+                                    class="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-semibold py-3 px-8 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 flex items-center">
+                                    <i class="fas fa-heart mr-2"></i>
+                                    Create Blood Request
+                                </button>
+
+                                <div class="text-right">
+                                    <div class="text-sm text-gray-600">
+                                        Found <span id="donor-count" class="font-bold text-red-600 text-lg">0</span>
+                                        donors
+                                    </div>
+                                    <div class="text-xs text-gray-500">
+                                        within 20km radius
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Left Panel - Donor CTA (Donate Mode) -->
+                <div id="donor-cta"
+                    class="hidden bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 overflow-hidden">
+                    <div class="bg-gradient-to-r from-green-600 to-green-700 px-6 py-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xl font-bold text-white flex items-center">
+                                <i class="fas fa-hand-holding-heart mr-3"></i>
+                                Become a Blood Donor
+                            </h3>
+                            <span
+                                class="bg-yellow-500 text-white text-xs font-semibold px-3 py-1 rounded-full animate-pulse">
+                                <i class="fas fa-star mr-1"></i>
+                                Hero
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-8 text-center">
+                        <div class="mb-8">
+                            <div
+                                class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-heart text-green-600 text-4xl"></i>
+                            </div>
+                            <h4 class="text-2xl font-bold text-gray-900 mb-4">Save Lives Today</h4>
+                            <p class="text-gray-600 text-lg leading-relaxed max-w-md mx-auto">
+                                Join our community of heroes and help save lives by donating blood.
+                                Your single donation can save up to 3 lives!
+                            </p>
+                        </div>
+
+                        <div class="space-y-4">
+                            <button id="donor-login-btn"
+                                class="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold py-4 px-8 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 flex items-center justify-center">
+                                <i class="fas fa-sign-in-alt mr-3"></i>
+                                Login as Donor
+                            </button>
+
+                            <button id="donor-register-btn"
+                                class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-4 px-8 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 flex items-center justify-center">
+                                <i class="fas fa-user-plus mr-3"></i>
+                                Register as Donor
+                            </button>
+                        </div>
+
+                        <div class="mt-8 p-4 bg-gray-50 rounded-lg">
+                            <h5 class="font-semibold text-gray-900 mb-2">Why Donate Blood?</h5>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                <li>• Save up to 3 lives with one donation</li>
+                                <li>• Free health checkup included</li>
+                                <li>• Join a community of lifesavers</li>
+                                <li>• Track your impact and earn rewards</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel - Map and Donor List -->
+                <div class="space-y-6">
+                    <!-- Map Container -->
+                    <div
+                        class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 overflow-hidden">
+                        <div class="bg-gradient-to-r from-green-600 to-green-700 px-6 py-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-xl font-bold text-white flex items-center">
+                                    <i class="fas fa-map-marked-alt mr-3"></i>
+                                    Nearby Donors & Map
+                                </h3>
+                                <span class="bg-blue-500 text-white text-xs font-semibold px-3 py-1 rounded-full">
+                                    <i class="fas fa-location-arrow mr-1"></i>
+                                    Within 20 km
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="p-4">
+                            <div id="map" class="map-container h-80 w-full rounded-lg"></div>
+                            <p class="text-sm text-gray-600 mt-2 text-center">
+                                <i class="fas fa-mouse-pointer mr-1"></i>
+                                Click on the map to set hospital location
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Donor List -->
+                    <div
+                        class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 overflow-hidden">
+                        <div class="bg-gradient-to-r from-purple-600 to-purple-700 px-6 py-4">
+                            <h3 class="text-xl font-bold text-white flex items-center">
+                                <i class="fas fa-users mr-3"></i>
+                                Available Donors
+                            </h3>
+                        </div>
+
+                        <div class="p-4">
+                            <div id="donors-list" class="donor-list max-h-80 overflow-y-auto space-y-3">
+                                <div class="text-center py-8 text-gray-500">
+                                    <i class="fas fa-search text-4xl mb-2"></i>
+                                    <p>Create a blood request to find nearby donors</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toasts" class="toast-container"></div>
+
+    <!-- Donate Flow Modal -->
+    <div id="donate-modal"
+        class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <!-- Modal Header -->
+            <div class="sticky top-0 bg-gradient-to-r from-green-600 to-green-700 px-6 py-4 rounded-t-2xl">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-bold text-white flex items-center">
+                        <i class="fas fa-hand-holding-heart mr-3"></i>
+                        <span id="modal-title">Register as Donor</span>
+                    </h3>
+                    <button id="close-modal" class="text-white hover:text-gray-200 transition-colors">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Content -->
+            <div class="p-6">
+                <!-- Tab Navigation -->
+                <div class="flex mb-6 bg-gray-100 rounded-lg p-1">
+                    <button id="register-tab"
+                        class="flex-1 py-2 px-4 rounded-md font-semibold transition-all duration-200 bg-green-600 text-white">
+                        <i class="fas fa-user-plus mr-2"></i>Register
+                    </button>
+                    <button id="login-tab"
+                        class="flex-1 py-2 px-4 rounded-md font-semibold transition-all duration-200 text-gray-600 hover:bg-gray-200">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login
+                    </button>
+                </div>
+
+                <!-- Register Form -->
+                <form id="register-form" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="reg-name" class="block text-sm font-semibold text-gray-700 mb-1">
+                                <i class="fas fa-user text-blue-500 mr-1"></i>Full Name *
+                            </label>
+                            <input type="text" id="reg-name" required
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                        </div>
+                        <div>
+                            <label for="reg-phone" class="block text-sm font-semibold text-gray-700 mb-1">
+                                <i class="fas fa-phone text-green-500 mr-1"></i>Phone *
+                            </label>
+                            <input type="tel" id="reg-phone" required
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="reg-email" class="block text-sm font-semibold text-gray-700 mb-1">
+                            <i class="fas fa-envelope text-purple-500 mr-1"></i>Email (Optional)
+                        </label>
+                        <input type="email" id="reg-email"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    </div>
+
+                    <div>
+                        <label for="reg-password" class="block text-sm font-semibold text-gray-700 mb-1">
+                            <i class="fas fa-lock text-red-500 mr-1"></i>Password *
+                        </label>
+                        <input type="password" id="reg-password" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    </div>
+
+                    <div>
+                        <label for="reg-date-of-birth" class="block text-sm font-semibold text-gray-700 mb-1">
+                            <i class="fas fa-birthday-cake text-orange-500 mr-1"></i>Date of Birth *
+                        </label>
+                        <div class="relative">
+                            <input type="date" id="reg-date-of-birth" required
+                                class="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                <i class="fas fa-calendar-alt text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="reg-age" class="block text-sm font-semibold text-gray-700 mb-1">
+                                <i class="fas fa-calculator text-blue-500 mr-1"></i>Age (Auto-calculated)
+                            </label>
+                            <input type="number" id="reg-age" readonly
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600">
+                        </div>
+                        <div>
+                            <label for="reg-blood-type" class="block text-sm font-semibold text-gray-700 mb-1">
+                                <i class="fas fa-tint text-red-500 mr-1"></i>Blood Type *
+                            </label>
+                            <select id="reg-blood-type" required
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                                <option value="">Select Blood Type</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="reg-last-donation" class="block text-sm font-semibold text-gray-700 mb-1">
+                            <i class="fas fa-calendar text-indigo-500 mr-1"></i>Last Donation Date
+                        </label>
+                        <input type="date" id="reg-last-donation"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">
+                            <i class="fas fa-map-marker-alt text-green-500 mr-1"></i>Location *
+                        </label>
+                        <div class="flex space-x-2">
+                            <input type="text" id="reg-location" placeholder="Enter your location" required
+                                class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            <button type="button" id="use-location-btn"
+                                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-crosshairs mr-1"></i>Use My Location
+                            </button>
+                        </div>
+                        <div class="mt-2">
+                            <label class="block text-xs text-gray-600 mb-1">
+                                <i class="fas fa-info-circle mr-1"></i>Manual Coordinates (if location detection fails)
+                            </label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" id="reg-lat" placeholder="Latitude" step="any"
+                                    class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 text-sm">
+                                <input type="number" id="reg-lng" placeholder="Longitude" step="any"
+                                    class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 text-sm">
+                            </div>
+                        </div>
+                        <!-- Location autocomplete suggestions -->
+                        <div class="position-relative">
+                            <div id="location-suggestions" class="dropdown-menu w-100"
+                                style="max-height:200px;overflow-y:auto;z-index:1050;"></div>
+                        </div>
+                        <!-- Clickable mini map for manual selection -->
+                        <div class="mt-3">
+                            <label class="form-label text-xs text-gray-600 mb-1">
+                                <i class="fas fa-map mr-1"></i>Pick Location on Map (optional)
+                            </label>
+                            <div class="d-flex justify-content-center align-items-center w-100"
+                                style="min-height:200px;">
+                                <div id="reg-mini-map"
+                                    style="width:100%;height:200px;max-width:100%;border-radius:0.5rem;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Click on the map to set your coordinates.</p>
+                        </div>
+                        <input type="hidden" id="reg-coords">
+                    </div>
+
+                    <div>
+                        <label for="reg-medical-history" class="block text-sm font-semibold text-gray-700 mb-1">
+                            <i class="fas fa-notes-medical text-yellow-500 mr-1"></i>Medical History
+                        </label>
+                        <textarea id="reg-medical-history" rows="3"
+                            placeholder="Any medical conditions, medications, or relevant health information..."
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 resize-none"></textarea>
+                    </div>
+
+                    <!-- Eligibility Warning -->
+                    <div id="eligibility-warning" class="hidden p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                        <div class="flex items-start">
+                            <i class="fas fa-exclamation-triangle text-yellow-600 mt-1 mr-2"></i>
+                            <div>
+                                <p class="text-sm font-semibold text-yellow-800">Eligibility Notice</p>
+                                <p class="text-sm text-yellow-700" id="eligibility-message"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200">
+                        <i class="fas fa-user-plus mr-2"></i>Register as Donor
+                    </button>
+                </form>
+
+                <!-- Login Form -->
+                <form id="login-form" class="space-y-4 hidden">
+                    <div>
+                        <label for="login-identifier" class="block text-sm font-semibold text-gray-700 mb-1">
+                            <i class="fas fa-user text-blue-500 mr-1"></i>Phone or Email *
+                        </label>
+                        <input type="text" id="login-identifier" required placeholder="Enter phone number or email"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    </div>
+
+                    <div>
+                        <label for="login-password" class="block text-sm font-semibold text-gray-700 mb-1">
+                            <i class="fas fa-lock text-red-500 mr-1"></i>Password *
+                        </label>
+                        <input type="password" id="login-password" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    </div>
+
+                    <button type="submit"
+                        class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login as Donor
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Donor Dashboard Container -->
+    <div id="donor-dashboard" style="display:none;"></div>
+
+    <!-- Scripts -->
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet Control Geocoder JS -->
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+
+    <!-- Flowbite JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@1.8.1/dist/flowbite.min.js"></script>
+
+    <!-- Custom App JS -->
+    <script src="/js/app.js"></script>
+    <script src="js/donorDashboardModern.js"></script>
+    <script>
+        // Show dashboard after login/register or via My Profile button
+        function showDonorDashboard() {
+            // If coming from donor registration/login flow, set flag
+            if (window.sessionStorage && window._fromDonorFlow) {
+                sessionStorage.setItem('donorFlow', 'true');
+                window._fromDonorFlow = false;
+            }
+            // Hide main content, show dashboard
+            var mainContent = document.querySelector('.min-h-screen');
+            if (mainContent) mainContent.style.display = 'none';
+            document.getElementById('donor-dashboard').style.display = '';
+            renderDonorDashboardModern();
+        }
+        // Attach to My Profile button (ensure after DOM is loaded)
+        document.addEventListener('DOMContentLoaded', function () {
+            var profileBtn = document.getElementById('my-profile-btn');
+            if (profileBtn) {
+                profileBtn.onclick = function (e) {
+                    e.preventDefault();
+                    showDonorDashboard();
+                };
+            }
+        });
+    </script>
+</body>
+
+</html>

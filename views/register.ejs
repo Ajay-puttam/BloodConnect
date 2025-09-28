@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Register</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <main>
+    <h2>Register</h2>
+    <form id="registerForm">
+      <input name="name" placeholder="Full name" required />
+      <input name="email" type="email" placeholder="Email" required />
+      <input name="password" type="password" placeholder="Password" required />
+      <input name="phone" placeholder="Phone" />
+      <select name="role" required>
+        <option value="patient">Patient</option>
+        <option value="donor">Donor</option>
+      </select>
+      <input name="bloodGroup" placeholder="Blood Group (Donor only)" />
+      <input name="age" type="number" placeholder="Age (Donor only)" />
+      <input id="coords" name="location.coordinates" placeholder="Click map to set location" readonly />
+      <button type="submit">Create account</button>
+    </form>
+
+    <div id="map" style="height: 300px;"></div>
+  </main>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Simple map to pick location
+    const map = L.map('map').setView([20.5937, 78.9629], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+    let marker;
+    map.on('click', (e) => {
+      if (marker) map.removeLayer(marker);
+      marker = L.marker(e.latlng).addTo(map);
+      document.getElementById('coords').value = `${e.latlng.lng},${e.latlng.lat}`;
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = new FormData(e.target);
+      const raw = Object.fromEntries(form.entries());
+      const coords = raw['location.coordinates']?.split(',').map(Number);
+      const payload = {
+        name: raw.name,
+        email: raw.email,
+        password: raw.password,
+        phone: raw.phone,
+        role: raw.role,
+        bloodGroup: raw.bloodGroup || undefined,
+        age: raw.age ? Number(raw.age) : undefined,
+        location: coords?.length === 2 ? { coordinates: coords } : undefined,
+      };
+      const res = await fetch('/api/auth/register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) { localStorage.setItem('token', data.token); window.location.href = '/'; }
+      else { alert(data.message || 'Registration failed'); }
+    });
+  </script>
+</body>
+</html>
+
+

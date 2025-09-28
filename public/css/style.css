@@ -1,0 +1,318 @@
+/* Custom styles for Blood Donor Matcher */
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+/* Custom gradient background */
+.bg-blood-gradient {
+  background: linear-gradient(135deg, #dc2626 0%, #7c2d12 25%, #1f2937 50%, #111827 100%);
+}
+
+/* Custom animations */
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.toast-enter {
+  animation: slideInRight 0.3s ease-out;
+}
+
+.toast-exit {
+  animation: slideOutRight 0.3s ease-out;
+}
+
+.marker-pop {
+  animation: scaleIn 0.2s ease-out;
+}
+
+/* Custom scrollbar for donor list */
+.donor-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.donor-list::-webkit-scrollbar-track {
+  background: #374151;
+  border-radius: 3px;
+}
+
+.donor-list::-webkit-scrollbar-thumb {
+  background: #6b7280;
+  border-radius: 3px;
+}
+
+.donor-list::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* Map container styling */
+.map-container {
+  position: relative;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Form styling enhancements */
+.form-input:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+  border-color: #dc2626;
+}
+
+/* Blood type badge colors */
+.bg-blood-a {
+  background-color: #ef4444;
+}
+
+.bg-blood-b {
+  background-color: #3b82f6;
+}
+
+.bg-blood-ab {
+  background-color: #8b5cf6;
+}
+
+.bg-blood-o {
+  background-color: #10b981;
+}
+
+/* Urgency indicators */
+.urgency-critical {
+  border-left: 4px solid #dc2626;
+}
+
+.urgency-high {
+  border-left: 4px solid #f59e0b;
+}
+
+.urgency-medium {
+  border-left: 4px solid #3b82f6;
+}
+
+.urgency-low {
+  border-left: 4px solid #10b981;
+}
+
+/* Toast positioning */
+.toast-container {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Loading spinner */
+.spinner {
+  border: 2px solid #f3f4f6;
+  border-top: 2px solid #dc2626;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Map marker custom styles */
+.leaflet-popup-content-wrapper {
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.leaflet-popup-content {
+  margin: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Mode selector button styles */
+.mode-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.mode-btn.active {
+  box-shadow: 0 4px 14px 0 rgba(220, 38, 38, 0.3);
+}
+
+.mode-btn:not(.active) {
+  background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+  color: #6b7280;
+}
+
+.mode-btn:not(.active):hover {
+  background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);
+  color: #374151;
+}
+
+/* Panel transition animations */
+.panel-transition {
+  transition: all 0.3s ease-in-out;
+}
+
+#donor-cta {
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: all 0.3s ease-in-out;
+  display: none;
+  /* Start hidden */
+}
+
+#donor-cta.show {
+  opacity: 1;
+  transform: translateX(0);
+  display: block;
+  /* Show when active */
+}
+
+#patient-form-panel {
+  opacity: 1;
+  transform: translateX(0);
+  transition: all 0.3s ease-in-out;
+  display: block;
+  /* Start visible */
+}
+
+#patient-form-panel.hide {
+  opacity: 0;
+  transform: translateX(-20px);
+  display: none;
+  /* Hide when inactive */
+}
+
+/* Date input performance improvements */
+input[type="date"] {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-color: white;
+  position: relative;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  background: transparent;
+  bottom: 0;
+  color: transparent;
+  cursor: pointer;
+  height: auto;
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: auto;
+  z-index: 1;
+}
+
+/* Prevent calendar from opening on focus, only on click */
+input[type="date"]:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.5);
+}
+
+input[type="date"]:not(:focus)::-webkit-calendar-picker-indicator {
+  pointer-events: none;
+}
+
+input[type="date"]:focus::-webkit-calendar-picker-indicator {
+  pointer-events: auto;
+}
+
+/* Readonly input styling */
+input[readonly] {
+  background-color: #f9fafb;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+/* Modal performance improvements */
+#donate-modal {
+  will-change: transform, opacity;
+}
+
+#donate-modal .bg-white {
+  will-change: transform;
+}
+
+/* Mobile responsive adjustments for header */
+@media (max-width: 768px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .map-container {
+    height: 300px;
+  }
+
+  .donor-list {
+    max-height: 200px;
+  }
+
+  /* Stack mode buttons on mobile */
+  .mode-btn {
+    flex: 1;
+    text-align: center;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  /* Adjust header layout for mobile */
+  header .flex {
+    flex-direction: column;
+    gap: 0.75rem;
+    height: auto;
+    padding: 1rem 0;
+  }
+
+  header .flex>div:first-child {
+    order: 1;
+  }
+
+  header .flex>div:last-child {
+    order: 2;
+    width: 100%;
+    justify-content: center;
+  }
+}

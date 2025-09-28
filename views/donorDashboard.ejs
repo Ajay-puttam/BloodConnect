@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Donor Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <main>
+    <h2>Your Dashboard</h2>
+    <div id="stats"></div>
+    <label>
+      Available to donate?
+      <input type="checkbox" id="availableToggle" />
+    </label>
+  </main>
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '/login';
+
+    async function fetchDashboard() {
+      const res = await fetch('/api/donor/dashboard', { headers: { Authorization: `Bearer ${token}` } });
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById('stats').innerHTML = `
+          <p>Total donations: <b>${data.stats.totalDonations}</b></p>
+          <p>Next eligible: <b>${data.stats.nextEligibleDate ? new Date(data.stats.nextEligibleDate).toDateString() : 'N/A'}</b></p>
+          <p>Bloodscore: <b>${data.stats.bloodscore}</b></p>
+          <p>Badges: <b>${(data.stats.badges || []).join(', ') || 'None'}</b></p>
+        `;
+        document.getElementById('availableToggle').checked = data.donor.available;
+      } else if (data.message) alert(data.message);
+    }
+
+    document.getElementById('availableToggle').addEventListener('change', async (e) => {
+      await fetch('/api/donor/availability', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ available: e.target.checked })
+      });
+    });
+
+    fetchDashboard();
+  </script>
+</body>
+</html>
+
+
